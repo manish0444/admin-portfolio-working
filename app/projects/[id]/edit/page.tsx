@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import ProjectForm from '@/components/ProjectForm'
-import { projectService, type Project } from '@/lib/projectService'
+import { projectService } from '@/lib/projectService'
+import { type Project } from '@/lib/supabase'
 import toast, { Toaster } from 'react-hot-toast'
 
 export default function EditProjectPage() {
@@ -12,11 +13,7 @@ export default function EditProjectPage() {
   const [project, setProject] = useState<Project | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadProject()
-  }, [params.id])
-
-  const loadProject = async () => {
+  const loadProject = useCallback(async () => {
     try {
       const id = params.id as string
       const data = await projectService.getProject(id)
@@ -35,7 +32,11 @@ export default function EditProjectPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [params.id, router])
+
+  useEffect(() => {
+    loadProject()
+  }, [loadProject])
 
   if (loading) {
     return (

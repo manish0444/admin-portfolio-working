@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { projectService, type Project } from '@/lib/projectService'
+import { projectService } from '@/lib/projectService'
+import { type Project } from '@/lib/supabase'
 import toast, { Toaster } from 'react-hot-toast'
 
 export default function Home() {

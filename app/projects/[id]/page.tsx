@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import dynamic from 'next/dynamic'
-import { projectService, type Project } from '@/lib/projectService'
+import { projectService } from '@/lib/projectService'
+import { type Project } from '@/lib/supabase'
 import toast, { Toaster } from 'react-hot-toast'
 
 // Dynamically import markdown preview to avoid SSR issues
@@ -19,11 +21,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState<Project | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    loadProject()
-  }, [params.id])
-
-  const loadProject = async () => {
+  const loadProject = useCallback(async () => {
     try {
       const id = params.id as string
       const data = await projectService.getProject(id)
@@ -41,7 +39,11 @@ export default function ProjectDetailPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [params.id, router])
+
+  useEffect(() => {
+    loadProject()
+  }, [loadProject])
 
   const handleDelete = async () => {
     if (!project || !confirm('Are you sure you want to delete this project?')) return
@@ -116,16 +118,18 @@ export default function ProjectDetailPage() {
               <h2 className="text-xl font-semibold mb-2">Images</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {project.images.map((image, index) => (
-                  <img
-                    key={index}
-                    src={image}
-                    alt={`Project image ${index + 1}`}
-                    className="w-full h-48 object-cover rounded-lg"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement
-                      target.style.display = 'none'
-                    }}
-                  />
+                  <div key={index} className="relative w-full h-48">
+                    <Image
+                      src={image}
+                      alt={`Project image ${index + 1}`}
+                      fill
+                      className="object-cover rounded-lg"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement
+                        target.style.display = 'none'
+                      }}
+                    />
+                  </div>
                 ))}
               </div>
             </div>

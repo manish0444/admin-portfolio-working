@@ -3,7 +3,9 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
-import { projectService, type Project, type CreateProjectData } from '@/lib/projectService'
+import { projectService, type CreateProjectData } from '@/lib/projectService'
+import { type Project } from '@/lib/supabase'
+import ImageUpload from './ImageUpload'
 import toast from 'react-hot-toast'
 
 // Dynamically import the markdown editor to avoid SSR issues
@@ -63,24 +65,10 @@ export default function ProjectForm({ project, isEditing = false }: ProjectFormP
     }))
   }
 
-  const handleImageAdd = () => {
+  const handleImagesChange = (newImages: string[]) => {
     setFormData(prev => ({
       ...prev,
-      images: [...prev.images, '']
-    }))
-  }
-
-  const handleImageChange = (index: number, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      images: prev.images.map((img, i) => i === index ? value : img)
-    }))
-  }
-
-  const handleImageRemove = (index: number) => {
-    setFormData(prev => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index)
+      images: newImages
     }))
   }
 
@@ -213,31 +201,12 @@ export default function ProjectForm({ project, isEditing = false }: ProjectFormP
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Images
           </label>
-          {formData.images.map((image, index) => (
-            <div key={index} className="flex gap-2 mb-2">
-              <input
-                type="url"
-                value={image}
-                onChange={(e) => handleImageChange(index, e.target.value)}
-                placeholder="Image URL"
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button
-                type="button"
-                onClick={() => handleImageRemove(index)}
-                className="px-3 py-2 text-red-600 border border-red-300 rounded-md hover:bg-red-50"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            onClick={handleImageAdd}
-            className="text-sm text-blue-600 hover:text-blue-700"
-          >
-            + Add Image
-          </button>
+          <ImageUpload
+            images={formData.images}
+            onImagesChange={handleImagesChange}
+            projectSlug={formData.slug || 'project'}
+            maxImages={10}
+          />
         </div>
 
         <div>

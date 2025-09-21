@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { projectService } from '@/lib/projectService'
 
 // CORS headers for public API access
@@ -17,7 +17,7 @@ export async function OPTIONS() {
 }
 
 // GET /api/projects - Get all projects
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const projects = await projectService.getProjects()
     
